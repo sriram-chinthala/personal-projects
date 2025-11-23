@@ -1,0 +1,764 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>RTL Design Engineer Career Dashboard</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- Top Header -->
+  <header class="top-header">
+    <div class="header-left">
+      <h1>RTL Design Engineer Career Dashboard</h1>
+      <p class="header-subtitle">Your AI-Enhanced Job Search Command Center (Tier-3 → Placement Success)</p>
+    </div>
+    <div class="header-stats">
+      <div class="stat-card">
+        <span class="stat-label">Current Phase</span>
+        <span class="stat-value" id="current-phase-header">Phase 1</span>
+      </div>
+      <div class="stat-card">
+        <span class="stat-label">Days Elapsed</span>
+        <span class="stat-value" id="days-elapsed-header">0</span>
+      </div>
+      <div class="stat-card">
+        <span class="stat-label">Applications</span>
+        <span class="stat-value" id="total-apps-header">0 / 150</span>
+      </div>
+      <div class="stat-card">
+        <span class="stat-label">Response Rate</span>
+        <span class="stat-value" id="response-rate-header">0%</span>
+      </div>
+      <div class="stat-card">
+        <span class="stat-label">Projects Ready</span>
+        <span class="stat-value" id="projects-ready-header">0 / 7</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Layout -->
+  <div class="main-layout">
+    <!-- Left Sidebar Navigation -->
+    <nav class="sidebar">
+      <div class="nav-section">
+        <h4 class="nav-section-title">Main Modules</h4>
+        <button class="nav-item active" data-section="overview">
+          <span class="nav-icon">🎯</span>
+          <span>Overview &amp; Progress</span>
+        </button>
+        <button class="nav-item" data-section="skills">
+          <span class="nav-icon">📚</span>
+          <span>Skills &amp; Learning</span>
+        </button>
+        <button class="nav-item" data-section="projects">
+          <span class="nav-icon">💻</span>
+          <span>Projects &amp; Portfolio</span>
+        </button>
+        <button class="nav-item" data-section="applications">
+          <span class="nav-icon">📝</span>
+          <span>Applications &amp; Companies</span>
+        </button>
+        <button class="nav-item" data-section="networking">
+          <span class="nav-icon">🤝</span>
+          <span>Networking &amp; Referrals</span>
+        </button>
+        <button class="nav-item" data-section="interview">
+          <span class="nav-icon">🎤</span>
+          <span>Interview Prep &amp; History</span>
+        </button>
+        <button class="nav-item" data-section="analytics">
+          <span class="nav-icon">📊</span>
+          <span>Analytics &amp; Review</span>
+        </button>
+      </div>
+      <div class="nav-section" style="margin-top: var(--space-24); padding-top: var(--space-16); border-top: 1px solid var(--color-border);">
+        <h4 class="nav-section-title">Resources</h4>
+        <button class="nav-item" data-section="archive">
+          <span class="nav-icon">📚</span>
+          <span>Archive &amp; References</span>
+        </button>
+        <button class="nav-item" data-section="help">
+          <span class="nav-icon">❓</span>
+          <span>Help &amp; Guide</span>
+        </button>
+      </div>
+    </nav>
+
+    <!-- Main Content Area -->
+    <main class="content">
+      <!-- MODULE 1: OVERVIEW & PHASE PROGRESS -->
+      <section id="section-overview" class="content-section active">
+        <h2>Overview &amp; Phase Progress</h2>
+        <p class="section-desc">Your command center showing journey progress and immediate actions</p>
+        
+        <!-- Welcome Banner / Start Date Setup -->
+        <div id="welcome-banner" class="card" style="margin-bottom: 24px; background: var(--color-bg-1); display: none;">
+          <div class="card__body">
+            <h3>🎯 Welcome to Your RTL Career Dashboard</h3>
+            <p style="margin: var(--space-12) 0;">Set your journey start date to begin tracking your 90-day sprint progress</p>
+            <div style="display: flex; gap: var(--space-12); align-items: center;">
+              <input type="date" id="journey-start-date" class="form-control" style="max-width: 300px;">
+              <button class="btn btn--primary" onclick="setStartDate()">Set Start Date</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Journey Info (After start date set) -->
+        <div id="journey-info" class="card" style="margin-bottom: 24px; display: none;">
+          <div class="card__body">
+            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: var(--space-16);">
+              <div>
+                <strong>Start Date:</strong> <span id="display-start-date">-</span> &nbsp;|&nbsp;
+                <strong>Days Elapsed:</strong> <span id="display-days-elapsed">0</span> / 90 &nbsp;|&nbsp;
+                <strong>Current Week:</strong> <span id="display-current-week">1</span>
+              </div>
+              <button class="btn btn--secondary btn--sm" onclick="changeStartDate()">Change Start Date</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Phase Selection -->
+        <div id="phase-selection" class="card" style="margin-bottom: 24px; display: none;">
+          <div class="card__body">
+            <h3 style="margin-bottom: var(--space-12);">Select Your Current Phase:</h3>
+            <div id="phase-radio-buttons" style="display: flex; flex-direction: column; gap: var(--space-8);"></div>
+            <button class="btn btn--primary" style="margin-top: var(--space-12);" onclick="updateCurrentPhase()">Update Current Phase</button>
+          </div>
+        </div>
+
+        <!-- Key Metrics Cards -->
+        <div class="metrics-grid">
+          <div class="metric-card" data-status="green">
+            <div class="metric-icon">🎯</div>
+            <div class="metric-content">
+              <h3>Current Phase</h3>
+              <p class="metric-value" id="current-phase">Phase 1: Foundation</p>
+              <p class="metric-detail">Week 2 of 4 • 50% complete</p>
+            </div>
+          </div>
+          <div class="metric-card" data-status="yellow">
+            <div class="metric-icon">📝</div>
+            <div class="metric-content">
+              <h3>Applications Sent</h3>
+              <p class="metric-value"><span id="apps-count">0</span> / 150</p>
+              <p class="metric-detail">Target: 10-12 per week</p>
+            </div>
+          </div>
+          <div class="metric-card" data-status="green">
+            <div class="metric-icon">📞</div>
+            <div class="metric-content">
+              <h3>Interview Calls</h3>
+              <p class="metric-value" id="interviews-count">0</p>
+              <p class="metric-detail">Expected: 5-15% of applications</p>
+            </div>
+          </div>
+          <div class="metric-card" data-status="yellow">
+            <div class="metric-icon">💻</div>
+            <div class="metric-content">
+              <h3>Projects Completed</h3>
+              <p class="metric-value"><span id="projects-count">0</span> / 7</p>
+              <p class="metric-detail">Industry-ready with docs</p>
+            </div>
+          </div>
+          <div class="metric-card" data-status="green">
+            <div class="metric-icon">👥</div>
+            <div class="metric-content">
+              <h3>Active Networking</h3>
+              <p class="metric-value" id="active-conversations">0</p>
+              <p class="metric-detail">Warm conversations ongoing</p>
+            </div>
+          </div>
+          <div class="metric-card" data-status="green">
+            <div class="metric-icon">📖</div>
+            <div class="metric-content">
+              <h3>Study Progress</h3>
+              <p class="metric-value"><span id="study-hours">0</span> / 20 hrs</p>
+              <p class="metric-detail">This week's target</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- 8-Phase Journey Timeline (COMPLETE) -->
+        <div class="card" style="margin-top: 24px;">
+          <div class="card__body">
+            <h3 style="margin-bottom: 16px;">YOUR RTL JOB SEARCH JOURNEY - Complete 8-Phase Timeline</h3>
+            <div id="phase-timeline-container"></div>
+          </div>
+        </div>
+
+        <!-- Quick Data Entry Section -->
+        <div class="card" style="margin-top: 24px; background: var(--color-bg-1);">
+          <div class="card__body">
+            <h3 style="margin-bottom: 16px;">Quick Actions</h3>
+            <div style="display: flex; gap: var(--space-12); flex-wrap: wrap;">
+              <button class="btn btn--primary btn--sm" onclick="showAddApplicationForm()">+ Add Application</button>
+              <button class="btn btn--primary btn--sm" onclick="showLogStudyForm()">+ Log Study Time</button>
+              <button class="btn btn--primary btn--sm" onclick="showAddProjectForm()">+ Add Project</button>
+              <button class="btn btn--primary btn--sm" onclick="showAddContactForm()">+ Add Contact</button>
+              <button class="btn btn--primary btn--sm" onclick="showLogInterviewForm()">+ Log Interview</button>
+              <button class="btn btn--primary btn--sm" onclick="showUpdatePhaseForm()">+ Update Phase Progress</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Today's Tasks (User-defined) -->
+        <div class="card" style="margin-top: 24px;">
+          <div class="card__body">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+              <h3>Today (<span id="today-date"></span>)</h3>
+              <button class="btn btn--secondary btn--sm" onclick="showAddTaskForm()">+ Add Task</button>
+            </div>
+            <div id="today-tasks"></div>
+          </div>
+        </div>
+
+      </section>
+
+      <!-- MODULE 2: SKILLS & LEARNING ROADMAP -->
+      <section id="section-skills" class="content-section">
+        <h2>Skills &amp; Learning Roadmap</h2>
+        <p class="section-desc">16-week structured learning path with skill tracking and AI-assisted study planning</p>
+        
+        <!-- Reference Information -->
+        <div class="card" style="margin-bottom: 24px; background: var(--color-bg-3);">
+          <div class="card__body">
+            <div style="display: flex; justify-content: space-between; align-items: center; cursor: pointer;" onclick="toggleReference('skills-ref')">
+              <h3>📚 SKILL DEVELOPMENT GUIDE</h3>
+              <button class="btn btn--secondary btn--sm">Show/Hide</button>
+            </div>
+            <div id="skills-ref" style="display: none; margin-top: 16px; line-height: 1.8;">
+              <h4>RTL SKILLS BREAKDOWN:</h4>
+              <p><strong>🔴 CRITICAL (Master First):</strong></p>
+              <ol style="margin-left: 20px;">
+                <li><strong>Blocking vs Non-blocking (Verilog)</strong> - Why: 90% of interviews ask about this | Time to master: 1-2 weeks | Resources: HDLBits (problems 1-30) | Checkpoint: Write 10 modules without bugs</li>
+                <li><strong>Setup/Hold Time &amp; Metastability</strong> - Why: 95% criticality rating | Time to master: 2-3 weeks | Resources: NPTEL Lec 12-14, Sunburst | Checkpoint: Draw timing diagram from memory</li>
+                <li><strong>FSM Design &amp; State Encoding</strong> - Why: 85% interview questions | Time to master: 1.5 weeks | Resources: AsicWorld tutorial | Checkpoint: Design FSM in 15 min</li>
+              </ol>
+              <p><strong>🟡 HIGH PRIORITY (Within 4 weeks):</strong></p>
+              <ul style="margin-left: 20px;">
+                <li>SystemVerilog Basics (interfaces, enums)</li>
+                <li>Testbench Writing (self-checking)</li>
+                <li>STA &amp; Constraints (SDC basics)</li>
+                <li>FPGA Tool Flow (Vivado/Quartus)</li>
+              </ul>
+              <p><strong>🟢 GOOD-TO-HAVE (If time):</strong></p>
+              <ul style="margin-left: 20px;">
+                <li>DFT Basics</li>
+                <li>Power Optimization</li>
+                <li>Advanced CDC</li>
+              </ul>
+              <h4 style="margin-top: 16px;">STUDY STRATEGY:</h4>
+              <ul style="margin-left: 20px;">
+                <li>3.5-4 hours/day dedicated study</li>
+                <li>Mix video + hands-on (70/30 ratio)</li>
+                <li>Build mini-projects for each topic</li>
+                <li>Teach concept to friend (forces clarity)</li>
+                <li>Daily practice on HDLBits/ChipVerify</li>
+              </ul>
+              <h4 style="margin-top: 16px;">LEARNING RESOURCES (Top Tier):</h4>
+              <ul style="margin-left: 20px;">
+                <li>HDLBits.org - 100+ Verilog problems</li>
+                <li>ChipVerify.com - SV &amp; testbench tutorials</li>
+                <li>NPTEL - Free IIT lectures (best quality)</li>
+                <li>EDA Playground - Online Verilog sim</li>
+                <li>Sunburst Design - CDC papers (gold standard)</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+        
+        <!-- Skill Matrix (Fully Editable) -->
+        <div class="card" style="margin-bottom: 24px;">
+          <div class="card__body">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+              <h3>Skill Matrix</h3>
+              <div style="display: flex; gap: var(--space-8);">
+                <button class="btn btn--primary btn--sm" onclick="showAddSkillForm()">+ Add Skill</button>
+                <button class="btn btn--secondary btn--sm" onclick="importStandardSkills()">Import Standard Skills</button>
+              </div>
+            </div>
+            <div class="table-container">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Skill Name</th>
+                    <th>Category</th>
+                    <th>Current (1-5)</th>
+                    <th>Target (1-5)</th>
+                    <th>Last Practiced</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="skills-table">
+                  <tr><td colspan="7" style="text-align: center; color: var(--color-text-secondary);">No skills added yet. Click "Add Skill" or "Import Standard Skills" to begin.</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- Study Log -->
+        <div class="card" style="margin-bottom: 24px;">
+          <div class="card__body">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+              <h3>Study Log</h3>
+              <button class="btn btn--primary btn--sm" onclick="showLogStudyForm()">+ Log Study Session</button>
+            </div>
+            <div class="table-container">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Date</th>
+                    <th>Topic</th>
+                    <th>Hours</th>
+                    <th>Notes</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="study-log-table">
+                  <tr><td colspan="5" style="text-align: center; color: var(--color-text-secondary);">No study sessions logged yet.</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- 16-Week Learning Roadmap -->
+        <div class="card" style="margin-bottom: 24px;">
+          <div class="card__body">
+            <h3 style="margin-bottom: 16px;">16-Week Learning Plan (3.5-4 hours/day)</h3>
+            <div id="learning-weeks"></div>
+          </div>
+        </div>
+
+      </section>
+
+      <!-- Continue with remaining modules in next file chunk -->
+      <section id="section-projects" class="content-section">
+        <h2>Projects &amp; Portfolio</h2>
+        <p class="section-desc">Track your RTL projects with Kanban workflow and portfolio quality metrics</p>
+        
+        <!-- Reference Information -->
+        <div class="card" style="margin-bottom: 24px; background: var(--color-bg-5);">
+          <div class="card__body">
+            <div style="display: flex; justify-content: space-between; align-items: center; cursor: pointer;" onclick="toggleReference('projects-ref')">
+              <h3>📚 PORTFOLIO BUILDING GUIDE</h3>
+              <button class="btn btn--secondary btn--sm">Show/Hide</button>
+            </div>
+            <div id="projects-ref" style="display: none; margin-top: 16px; line-height: 1.8;">
+              <h4>WHAT RECRUITERS WANT IN YOUR PORTFOLIO:</h4>
+              <p><strong>1. QUALITY OVER QUANTITY:</strong> 5-7 well-documented projects beats 20 | Each project should show different skill | Industry-style code (clean, organized)</p>
+              <p><strong>2. PROGRESSION DIFFICULTY:</strong></p>
+              <ul style="margin-left: 20px;">
+                <li>Beginner: Simple logic (ALU, counter, FSM)</li>
+                <li>Intermediate: Memory/protocol design</li>
+                <li>Advanced: Multi-clock, CDC, bridge</li>
+                <li>Capstone: Complete SoC subsystem</li>
+              </ul>
+              <p><strong>3. PROJECT CHECKLIST (Each must have):</strong></p>
+              <ul style="margin-left: 20px;">
+                <li>✓ Block diagram</li>
+                <li>✓ RTL code (synthesizable)</li>
+                <li>✓ Testbench with results</li>
+                <li>✓ Synthesis report (frequency achieved)</li>
+                <li>✓ Professional README</li>
+                <li>✓ GitHub link</li>
+                <li>✓ 90-second demo video</li>
+              </ul>
+              <p><strong>4. RECOMMENDED PORTFOLIO PROJECTS:</strong></p>
+              <p>BEGINNER (3 projects, 2 weeks each): 4-bit ALU, Traffic Light FSM, UART Transmitter</p>
+              <p>INTERMEDIATE (2 projects, 3 weeks each): Synchronous FIFO, APB Slave Interface</p>
+              <p>ADVANCED (1 project, 3 weeks): AHB-to-APB Bridge</p>
+              <p>CAPSTONE (1 project, 4 weeks): Complete SoC Subsystem (CPU + Memory + Peripherals)</p>
+              <p><strong>5. COMMON PORTFOLIO MISTAKES:</strong></p>
+              <ul style="margin-left: 20px;">
+                <li>❌ No testbenches</li>
+                <li>❌ No synthesis reports</li>
+                <li>❌ Poor code style (no organization)</li>
+                <li>❌ Missing README or vague README</li>
+                <li>❌ Projects look like college assignments</li>
+                <li>❌ No demo video</li>
+                <li>❌ Cannot explain own code in interview</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+        
+        <div class="card" style="margin-bottom: 24px;">
+            <div class="card__body">
+               <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+                    <h3>Project Pipeline (Grouped List)</h3>
+                    <button class="btn btn--primary btn--sm" onclick="showAddProjectForm()">+ New Project</button>
+                </div>
+                <div id="project-list-grouped"></div> </div>
+        </div>
+
+        <!-- Portfolio Quality Meter -->
+        <div class="card" style="background: var(--color-bg-6); border-left: 4px solid var(--color-warning);">
+          <div class="card__body">
+            <h3 style="margin-bottom: 16px;">Portfolio Health</h3>
+            <div id="portfolio-health"></div>
+          </div>
+        </div>
+      </section>
+
+      <section id="section-applications" class="content-section">
+        <h2>Applications &amp; Companies</h2>
+        <p class="section-desc">Strategic application tracking with company database and AI JD matching</p>
+        
+        <!-- Reference Information -->
+        <div class="card" style="margin-bottom: 24px; background: var(--color-bg-2);">
+          <div class="card__body">
+            <div style="display: flex; justify-content: space-between; align-items: center; cursor: pointer;" onclick="toggleReference('applications-ref')">
+              <h3>📚 APPLICATION STRATEGY GUIDE</h3>
+              <button class="btn btn--secondary btn--sm">Show/Hide</button>
+            </div>
+            <div id="applications-ref" style="display: none; margin-top: 16px; line-height: 1.8;">
+              <h4>TIER-3 REALITY CHECK:</h4>
+              <p>Most tier-3 students need 100-250 applications to land their first RTL job. Average response rate is 5-8%. With a strong portfolio and targeted applications, you can beat this.</p>
+              <h4 style="margin-top: 12px;">APPLICATION STRATEGY:</h4>
+              <ul style="margin-left: 20px;">
+                <li><strong>Quality over quantity:</strong> 10 well-customized applications beat 50 generic ones</li>
+                <li><strong>Target companies by tier:</strong> Apply to mix of Tier 1-4 (don't only apply to top MNCs)</li>
+                <li><strong>Channels:</strong> Direct (careers page) 40%, LinkedIn 30%, Referrals 20%, Email 10%</li>
+                <li><strong>Follow-up cadence:</strong> Week 1 (apply), Week 2 (follow up), Week 3 (final follow up), Week 4 (move on)</li>
+              </ul>
+              <h4 style="margin-top: 12px;">TIMELINE EXPECTATIONS:</h4>
+              <ul style="margin-left: 20px;">
+                <li>Weeks 1-4: Build foundation (skills, projects, resume) before mass applications</li>
+                <li>Weeks 5-8: Ramp up to 10-15 applications per week</li>
+                <li>Weeks 9-12: Peak application phase + first interviews</li>
+                <li>Weeks 13-16: Interview rounds + offer negotiations</li>
+              </ul>
+              <h4 style="margin-top: 12px;">SUCCESS METRICS:</h4>
+              <ul style="margin-left: 20px;">
+                <li><strong>Response rate target:</strong> 8-12% (vs tier-3 average 5%)</li>
+                <li><strong>Interview conversion:</strong> 5-8 interview calls from 100 applications</li>
+                <li><strong>Offer rate:</strong> 1 offer per 3-4 final rounds</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+        
+        <!-- Company Database -->
+        <div class="card" style="margin-bottom: 24px;">
+          <div class="card__body">
+            <h3 style="margin-bottom: 16px;">Company Database (50+ Pre-populated)</h3>
+            <div class="table-container">
+              <table class="data-table" id="companies-table">
+                <thead>
+                  <tr>
+                    <th>Company</th>
+                    <th>Tier</th>
+                    <th>Type</th>
+                    <th>Location</th>
+                    <th>CTC Range</th>
+                    <th>Hiring Volume</th>
+                    <th>Priority</th>
+                    <th>Action</th>
+                  </tr>
+                </thead>
+                <tbody id="companies-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- Application Log -->
+        <div class="card" style="margin-bottom: 24px;">
+          <div class="card__body">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+              <h3>Application Log</h3>
+              <button class="btn btn--primary btn--sm" onclick="addApplication()">+ Add Application</button>
+            </div>
+            <div class="table-container">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Date</th>
+                    <th>Company</th>
+                    <th>Role</th>
+                    <th>Channel</th>
+                    <th>Status</th>
+                    <th>Response</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="applications-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+    
+      </section>
+
+      <section id="section-networking" class="content-section">
+        <h2>Networking &amp; Referrals</h2>
+        <p class="section-desc">Manage your LinkedIn networking pipeline from prospect to referral</p>
+        
+        <!-- Reference Information -->
+        <div class="card" style="margin-bottom: 24px; background: var(--color-bg-7);">
+          <div class="card__body">
+            <div style="display: flex; justify-content: space-between; align-items: center; cursor: pointer;" onclick="toggleReference('networking-ref')">
+              <h3>📚 NETWORKING STRATEGY GUIDE</h3>
+              <button class="btn btn--secondary btn--sm">Show/Hide</button>
+            </div>
+            <div id="networking-ref" style="display: none; margin-top: 16px; line-height: 1.8;">
+              <h4>WHY NETWORKING MATTERS:</h4>
+              <p>Referrals have 4-5x higher success rate than cold applications. For tier-3 students, referrals can be the difference between 5% and 20% response rate.</p>
+              <h4 style="margin-top: 12px;">4-STAGE NETWORKING PIPELINE:</h4>
+              <ol style="margin-left: 20px;">
+                <li><strong>Prospect:</strong> Identified target on LinkedIn, haven't connected yet</li>
+                <li><strong>Connected:</strong> Accepted connection, no conversation yet</li>
+                <li><strong>Warm:</strong> 2-3 interactions (comments, messages), they know who you are</li>
+                <li><strong>Strong:</strong> Had call/coffee chat, they're invested in your success</li>
+                <li><strong>Referral:</strong> They submitted your referral or vouched for you</li>
+              </ol>
+              <h4 style="margin-top: 12px;">WHO TO CONNECT WITH:</h4>
+              <ul style="margin-left: 20px;">
+                <li>RTL engineers at target companies (2-5 years experience, most responsive)</li>
+                <li>Hiring managers (senior, but lower response rate)</li>
+                <li>Recruiters (fast response, but less technical validation)</li>
+                <li>Alumni from your college (natural connection point)</li>
+              </ul>
+              <h4 style="margin-top: 12px;">NETWORKING CADENCE:</h4>
+              <ul style="margin-left: 20px;">
+                <li><strong>Daily:</strong> Send 5 connection requests (personalized messages)</li>
+                <li><strong>Weekly:</strong> Engage with 10 posts (meaningful comments, not just "Great post!")</li>
+                <li><strong>Bi-weekly:</strong> Send warm messages to 5 connections</li>
+                <li><strong>Monthly:</strong> Request 2-3 coffee chats or calls</li>
+              </ul>
+              <h4 style="margin-top: 12px;">REFERRAL REQUEST TIMING:</h4>
+              <p>Don't ask for referral immediately after connecting. Progression:</p>
+              <ul style="margin-left: 20px;">
+                <li>Week 1: Connect with personalized message</li>
+                <li>Week 2: Engage with their posts, send thank you message</li>
+                <li>Week 3: Share your project, ask for feedback</li>
+                <li>Week 4: Coffee chat or call (build rapport)</li>
+                <li>Week 5+: When they're hiring, ask for referral</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+        
+        <!-- Contact Pipeline -->
+        <div class="card" style="margin-bottom: 24px;">
+          <div class="card__body">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+              <h3>Contact Pipeline</h3>
+              <button class="btn btn--primary btn--sm" onclick="addContact()">+ Add Contact</button>
+            </div>
+            <div id="networking-kanban"></div>
+          </div>
+        </div>
+
+        <!-- Outreach Templates -->
+        <div class="card" style="margin-bottom: 24px;">
+          <div class="card__body">
+            <h3 style="margin-bottom: 16px;">Outreach Templates</h3>
+            <div id="outreach-templates"></div>
+          </div>
+        </div>
+
+        <!-- Networking Metrics -->
+        <div class="card">
+          <div class="card__body">
+            <h3 style="margin-bottom: 16px;">Networking Metrics</h3>
+            <div id="networking-metrics"></div>
+          </div>
+        </div>
+      </section>
+
+      <section id="section-interview" class="content-section">
+        <h2>Interview Prep &amp; History</h2>
+        <p class="section-desc">Master interview topics, practice Q&A, and track interview performance</p>
+        
+        <div id="interview-content">Loading interview module...</div>
+      </section>
+
+      <section id="section-analytics" class="content-section">
+        <h2>Analytics &amp; Weekly Review</h2>
+        <p class="section-desc">Weekly metrics, trend charts, and AI-powered performance diagnostics</p>
+        
+        <!-- Reference Information -->
+        <div class="card" style="margin-bottom: 24px; background: var(--color-bg-8);">
+          <div class="card__body">
+            <div style="display: flex; justify-content: space-between; align-items: center; cursor: pointer;" onclick="toggleReference('analytics-ref')">
+              <h3>📚 WEEKLY REVIEW GUIDE</h3>
+              <button class="btn btn--secondary btn--sm">Show/Hide</button>
+            </div>
+            <div id="analytics-ref" style="display: none; margin-top: 16px; line-height: 1.8;">
+              <h4>WHY WEEKLY REVIEWS MATTER:</h4>
+              <p>Job search is a 4-6 month marathon. Without weekly checkpoints, you'll drift off course. This module helps you stay on track and adjust strategy quickly.</p>
+              <h4 style="margin-top: 12px;">WEEKLY REVIEW PROCESS (Every Sunday, 30 min):</h4>
+              <ol style="margin-left: 20px;">
+                <li><strong>Review KPIs:</strong> Did you hit targets this week? (10 apps, 15 study hours, 10 connections)</li>
+                <li><strong>Identify bottleneck:</strong> What's holding you back? Low response rate? No interviews? Projects not done?</li>
+                <li><strong>Trend analysis:</strong> Are your metrics improving week over week? If flat or declining, why?</li>
+                <li><strong>Plan next week:</strong> What will you do differently? What's your focus?</li>
+                <li><strong>Celebrate wins:</strong> Even small progress counts. Applied to 12 companies? Finished a project? Celebrate it!</li>
+              </ol>
+              <h4 style="margin-top: 12px;">TARGET METRICS (Weekly):</h4>
+              <ul style="margin-left: 20px;">
+                <li><strong>Applications:</strong> 10-15 per week (quality customized applications)</li>
+                <li><strong>Study hours:</strong> 15-20 hours per week (3-4 hours/day weekdays, light on weekends)</li>
+                <li><strong>Networking:</strong> 10-15 new connections, 5 warm conversations</li>
+                <li><strong>Response rate:</strong> 8-12% (vs tier-3 average 5%)</li>
+                <li><strong>Projects:</strong> 1 project milestone per week (design, code, test, document, publish)</li>
+              </ul>
+              <h4 style="margin-top: 12px;">COMMON BOTTLENECKS &amp; FIXES:</h4>
+              <ul style="margin-left: 20px;">
+                <li><strong>Low response rate (&lt;5%):</strong> FIX: Resume not ATS-optimized, improve GitHub documentation</li>
+                <li><strong>No interview calls:</strong> FIX: Projects not industry-ready, add demo videos</li>
+                <li><strong>Interviews but no offers:</strong> FIX: Weak fundamentals, focus on study + mock interviews</li>
+                <li><strong>Burnout / inconsistency:</strong> FIX: Lower daily targets, focus on sustainability over sprint</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+        
+        <!-- KPI Cards -->
+        <div class="metrics-grid" style="margin-bottom: 24px;">
+          <div class="metric-card" data-status="green">
+            <div class="metric-icon">📝</div>
+            <div class="metric-content">
+              <h3>Applications This Week</h3>
+              <p class="metric-value"><span id="weekly-apps">8</span> / 10</p>
+              <p class="metric-detail">4-week avg: 8.75/week</p>
+            </div>
+          </div>
+          <div class="metric-card" data-status="green">
+            <div class="metric-icon">📊</div>
+            <div class="metric-content">
+              <h3>Response Rate</h3>
+              <p class="metric-value" id="weekly-response">12.5%</p>
+              <p class="metric-detail">vs Tier-3 avg 5% ✓</p>
+            </div>
+          </div>
+          <div class="metric-card" data-status="yellow">
+            <div class="metric-icon">👥</div>
+            <div class="metric-content">
+              <h3>LinkedIn Connections</h3>
+              <p class="metric-value"><span id="weekly-connections">12</span> / 15</p>
+              <p class="metric-detail">This month: 47 total</p>
+            </div>
+          </div>
+          <div class="metric-card" data-status="green">
+            <div class="metric-icon">📖</div>
+            <div class="metric-content">
+              <h3>Study Hours</h3>
+              <p class="metric-value"><span id="weekly-study">14</span> / 20 hrs</p>
+              <p class="metric-detail">93% of target ✓</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Trend Charts -->
+        <div class="card" style="margin-bottom: 24px;">
+          <div class="card__body">
+            <h3 style="margin-bottom: 16px;">4-Week Trends</h3>
+            <div id="trend-charts"></div>
+          </div>
+        </div>
+
+        <!-- Bottleneck Diagnosis -->
+        <div class="card" style="margin-bottom: 24px;">
+          <div class="card__body">
+            <h3 style="margin-bottom: 16px;">Bottleneck Diagnosis</h3>
+            <div id="bottleneck-analysis"></div>
+          </div>
+        </div>
+
+        <!-- Weekly Reflection -->
+        <div class="card">
+          <div class="card__body">
+            <h3 style="margin-bottom: 16px;">Weekly Reflection Form</h3>
+            <div id="weekly-reflection"></div>
+          </div>
+        </div>
+      </section>
+
+      <section id="section-archive" class="content-section">
+        <h2>Archive &amp; References</h2>
+        <p class="section-desc">Complete reference materials, templates, and study resources</p>
+        <div id="archive-content"></div>
+      </section>
+
+      <section id="section-help" class="content-section">
+        <h2>Help &amp; Guide</h2>
+        <p class="section-desc">Complete module documentation and how-to guides</p>
+        
+        <div class="card">
+          <div class="card__body">
+            <h3>How to Use This Dashboard</h3>
+            <ol style="line-height: 1.8; margin-left: var(--space-20);">
+              <li><strong>Set Start Date:</strong> Begin by setting your journey start date in Overview module</li>
+              <li><strong>Track Skills:</strong> Review your skill gaps in Skills &amp; Learning Roadmap</li>
+              <li><strong>Build Projects:</strong> Complete 5-7 projects using the Kanban tracker in Projects module</li>
+              <li><strong>Apply Systematically:</strong> Use Applications module to track every application you send</li>
+              <li><strong>Network Actively:</strong> Build LinkedIn connections using Networking module templates</li>
+              <li><strong>Prepare for Interviews:</strong> Study topics and practice using Interview Prep module</li>
+              <li><strong>Review Weekly:</strong> Use Analytics module every Sunday to review progress and adjust strategy</li>
+              <li><strong>Use AI Wisely:</strong> AI features are marked with dependence levels (LOW/MEDIUM/HIGH). Always do the core work yourself.</li>
+            </ol>
+
+            <h3 style="margin-top: var(--space-24); margin-bottom: var(--space-12);">Understanding AI Dependence Levels</h3>
+            <div class="dependence-guide">
+              <div class="dependence-item">
+                <div class="ai-badge" data-level="low">LOW</div>
+                <div>
+                  <h4>Informational &amp; Templates</h4>
+                  <p>Safe to use frequently. AI provides frameworks, explanations, and templates. You still do all the work.</p>
+                  <p><strong>Examples:</strong> Concept explanations, message templates, question lists</p>
+                </div>
+              </div>
+              <div class="dependence-item">
+                <div class="ai-badge" data-level="medium">MEDIUM</div>
+                <div>
+                  <h4>Analysis &amp; Guidance</h4>
+                  <p>Use with awareness. AI analyzes your work and provides feedback. Always think independently after AI input.</p>
+                  <p><strong>Examples:</strong> JD matching, resume suggestions, performance diagnostics</p>
+                </div>
+              </div>
+              <div class="dependence-item">
+                <div class="ai-badge" data-level="high">HIGH</div>
+                <div>
+                  <h4>Code Review &amp; Simulation</h4>
+                  <p>Use sparingly. AI won't teach you if you memorize outputs. Understand concepts deeply before using.</p>
+                  <p><strong>Examples:</strong> RTL code analysis, mock interviews, answer critiques</p>
+                </div>
+              </div>
+            </div>
+
+            <h3 style="margin-top: var(--space-24); margin-bottom: var(--space-12);">Module-by-Module Guides</h3>
+            <div id="module-guides"></div>
+
+            <h3 style="margin-top: var(--space-24); margin-bottom: var(--space-12);">FAQ</h3>
+            <div class="faq-item">
+              <h4>How long will it take to get a job?</h4>
+              <p>With strong execution: 2-4 months. Average tier-3 profile: 4-6 months. The key is consistent daily action.</p>
+            </div>
+            <div class="faq-item">
+              <h4>How many applications should I send?</h4>
+              <p>Target 100-250 applications total. Start with 3-5 high-quality applications per day. Quality customization matters more than volume.</p>
+            </div>
+            <div class="faq-item">
+              <h4>What's the most important factor?</h4>
+              <p>A clean GitHub portfolio with 5-7 well-documented projects + demo videos. This gets you through initial screens at tier-1 and tier-2 companies.</p>
+            </div>
+            <div class="faq-item">
+              <h4>Should I use all the AI features?</h4>
+              <p>No. Use LOW dependence features frequently. MEDIUM features for feedback on your work. HIGH features only when stuck. Always do the core work yourself to build real skills.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>                                                                                now give me code with clear instructions to add with surgical procedure and instrucitons
