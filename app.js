@@ -1496,5 +1496,52 @@ function deleteTaskManagerTask(realIndex) {
   }
 }
 
-// Hook into initialization
-// Find document.addEventListener('DOMContentLoaded', ...) and add renderTaskManager();
+// ==========================================
+// DATA PERSISTENCE (Backup & Restore)
+// ==========================================
+
+function downloadBackup() {
+  const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(appData));
+  const downloadAnchorNode = document.createElement('a');
+  downloadAnchorNode.setAttribute("href",     dataStr);
+  downloadAnchorNode.setAttribute("download", "rtl_career_backup_" + new Date().toISOString().split('T')[0] + ".json");
+  document.body.appendChild(downloadAnchorNode); // required for firefox
+  downloadAnchorNode.click();
+  downloadAnchorNode.remove();
+}
+
+function triggerImport() {
+  document.getElementById('import-file-input').click();
+}
+
+function loadBackupFile(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    try {
+      const importedData = JSON.parse(e.target.result);
+      
+      // Basic validation to ensure it's the right file
+      if (!importedData.currentPhase && importedData.currentPhase !== 0) {
+        throw new Error("Invalid backup file");
+      }
+
+      if(confirm('WARNING: This will overwrite your current dashboard data with the backup. Continue?')) {
+        window.appData = importedData;
+        saveAppData(window.appData);
+        alert('✅ Data restored successfully! Reloading...');
+        location.reload();
+      }
+    } catch (err) {
+      alert('❌ Error loading file: ' + err.message);
+    }
+  };
+  reader.readAsText(file);
+}
+
+// Expose to window
+window.downloadBackup = downloadBackup;
+window.triggerImport = triggerImport;
+window.loadBackupFile = loadBackupFile;

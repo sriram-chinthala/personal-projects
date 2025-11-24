@@ -121,7 +121,17 @@
         <!-- Quick Data Entry Section -->
         <div class="card" style="margin-top: 24px; background: var(--color-bg-1);">
           <div class="card__body">
-            <h3 style="margin-bottom: 16px;">Quick Actions</h3>
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom: 12px;">
+              <h3 style="margin:0; font-size: 16px;">⚡ Quick Actions</h3>
+              <div style="display: flex; gap: 8px;">
+                <button class="btn btn--outline btn--sm" onclick="downloadBackup()">⬇️ Backup</button>
+                <button class="btn btn--outline btn--sm" onclick="triggerImport()">⬆️ Restore</button>
+                <input type="file" id="import-file-input" style="display: none;" onchange="loadBackupFile(event)" accept=".json">
+              </div>
+            </div>
+
+            
+
             <div style="display: flex; gap: var(--space-12); flex-wrap: wrap;">
               <button class="btn btn--primary btn--sm" onclick="showAddApplicationForm()">+ Add Application</button>
               <button class="btn btn--primary btn--sm" onclick="showLogStudyForm()">+ Log Study Time</button>
