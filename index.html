@@ -20,7 +20,7 @@
       </div>
       <div class="stat-card">
         <span class="stat-label">Days Elapsed</span>
-        <span class="stat-value" id="days-elapsed-header">0</span>
+        <span class="stat-value"><span id="days-elapsed-header">0</span> / 120</span> 
       </div>
       <div class="stat-card">
         <span class="stat-label">Applications</span>
@@ -110,80 +110,11 @@
             <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: var(--space-16);">
               <div>
                 <strong>Start Date:</strong> <span id="display-start-date">-</span> &nbsp;|&nbsp;
-                <strong>Days Elapsed:</strong> <span id="display-days-elapsed">0</span> / 90 &nbsp;|&nbsp;
+                <strong>Days Elapsed:</strong> <span id="display-days-elapsed">0</span> / 120 &nbsp;|&nbsp;
                 <strong>Current Week:</strong> <span id="display-current-week">1</span>
               </div>
               <button class="btn btn--secondary btn--sm" onclick="changeStartDate()">Change Start Date</button>
             </div>
-          </div>
-        </div>
-
-        <!-- Phase Selection -->
-        <div id="phase-selection" class="card" style="margin-bottom: 24px; display: none;">
-          <div class="card__body">
-            <h3 style="margin-bottom: var(--space-12);">Select Your Current Phase:</h3>
-            <div id="phase-radio-buttons" style="display: flex; flex-direction: column; gap: var(--space-8);"></div>
-            <button class="btn btn--primary" style="margin-top: var(--space-12);" onclick="updateCurrentPhase()">Update Current Phase</button>
-          </div>
-        </div>
-
-        <!-- Key Metrics Cards -->
-        <div class="metrics-grid">
-          <div class="metric-card" data-status="green">
-            <div class="metric-icon">🎯</div>
-            <div class="metric-content">
-              <h3>Current Phase</h3>
-              <p class="metric-value" id="current-phase">Phase 1: Foundation</p>
-              <p class="metric-detail">Week 2 of 4 • 50% complete</p>
-            </div>
-          </div>
-          <div class="metric-card" data-status="yellow">
-            <div class="metric-icon">📝</div>
-            <div class="metric-content">
-              <h3>Applications Sent</h3>
-              <p class="metric-value"><span id="apps-count">0</span> / 150</p>
-              <p class="metric-detail">Target: 10-12 per week</p>
-            </div>
-          </div>
-          <div class="metric-card" data-status="green">
-            <div class="metric-icon">📞</div>
-            <div class="metric-content">
-              <h3>Interview Calls</h3>
-              <p class="metric-value" id="interviews-count">0</p>
-              <p class="metric-detail">Expected: 5-15% of applications</p>
-            </div>
-          </div>
-          <div class="metric-card" data-status="yellow">
-            <div class="metric-icon">💻</div>
-            <div class="metric-content">
-              <h3>Projects Completed</h3>
-              <p class="metric-value"><span id="projects-count">0</span> / 7</p>
-              <p class="metric-detail">Industry-ready with docs</p>
-            </div>
-          </div>
-          <div class="metric-card" data-status="green">
-            <div class="metric-icon">👥</div>
-            <div class="metric-content">
-              <h3>Active Networking</h3>
-              <p class="metric-value" id="active-conversations">0</p>
-              <p class="metric-detail">Warm conversations ongoing</p>
-            </div>
-          </div>
-          <div class="metric-card" data-status="green">
-            <div class="metric-icon">📖</div>
-            <div class="metric-content">
-              <h3>Study Progress</h3>
-              <p class="metric-value"><span id="study-hours">0</span> / 20 hrs</p>
-              <p class="metric-detail">This week's target</p>
-            </div>
-          </div>
-        </div>
-
-        <!-- 8-Phase Journey Timeline (COMPLETE) -->
-        <div class="card" style="margin-top: 24px;">
-          <div class="card__body">
-            <h3 style="margin-bottom: 16px;">YOUR RTL JOB SEARCH JOURNEY - Complete 8-Phase Timeline</h3>
-            <div id="phase-timeline-container"></div>
           </div>
         </div>
 
@@ -202,14 +133,95 @@
           </div>
         </div>
 
-        <!-- Today's Tasks (User-defined) -->
+
+        <!-- Key Metrics Cards -->
+        <div class="metrics-grid">
+          <div class="metric-card" data-status="green" onclick="document.getElementById('phase-timeline-container').scrollIntoView({behavior: 'smooth'})" style="cursor: pointer;">
+            <div class="metric-icon">🎯</div>
+            <div class="metric-content">
+              <h3>Current Phase</h3>
+              <p class="metric-value" id="current-phase">Phase 1</p>
+              <p class="metric-detail">Click to change phase</p>
+            </div>
+          </div>
+
+          <div class="metric-card" data-status="yellow" onclick="document.querySelector('[data-section=applications]').click()" style="cursor: pointer;">
+            <div class="metric-icon">📝</div>
+            <div class="metric-content">
+              <h3>Applications Sent</h3>
+              <p class="metric-value"><span id="apps-count">0</span> / 150</p>
+              <p class="metric-detail">Target: 120 Days Plan</p>
+            </div>
+          </div>
+
+          <div class="metric-card" data-status="green" onclick="document.querySelector('[data-section=interview]').click()" style="cursor: pointer;">
+            <div class="metric-icon">📞</div>
+            <div class="metric-content">
+              <h3>Interview Calls</h3>
+              <p class="metric-value" id="interviews-count">0</p>
+              <p class="metric-detail">Expected: 5-15% rate</p>
+            </div>
+          </div>
+
+          <div class="metric-card" data-status="yellow" onclick="document.querySelector('[data-section=projects]').click()" style="cursor: pointer;">
+            <div class="metric-icon">💻</div>
+            <div class="metric-content">
+              <h3>Projects Ready</h3>
+              <p class="metric-value"><span id="projects-count">0</span> / 7</p>
+              <p class="metric-detail">View Portfolio Board</p>
+            </div>
+          </div>
+
+          <div class="metric-card" data-status="green" onclick="document.querySelector('[data-section=networking]').click()" style="cursor: pointer;">
+            <div class="metric-icon">👥</div>
+            <div class="metric-content">
+              <h3>Active Networking</h3>
+              <p class="metric-value" id="active-conversations">0</p>
+              <p class="metric-detail">Go to Pipeline</p>
+            </div>
+          </div>
+
+          <div class="metric-card" data-status="green" onclick="document.querySelector('[data-section=skills]').click()" style="cursor: pointer;">
+            <div class="metric-icon">📖</div>
+            <div class="metric-content">
+              <h3>Study Progress</h3>
+              <p class="metric-value"><span id="study-hours">0</span> / 20 hrs</p>
+              <p class="metric-detail">View Study Log</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- 8-Phase Journey Timeline (COMPLETE) -->
         <div class="card" style="margin-top: 24px;">
           <div class="card__body">
-            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
-              <h3>Today (<span id="today-date"></span>)</h3>
-              <button class="btn btn--secondary btn--sm" onclick="showAddTaskForm()">+ Add Task</button>
-            </div>
-            <div id="today-tasks"></div>
+            <h3 style="margin-bottom: 16px;">YOUR RTL JOB SEARCH JOURNEY - Complete 8-Phase Timeline</h3>
+            <div id="phase-timeline-container"></div>
+          </div>
+        </div>
+
+        <div class="card" style="margin-top: 24px;">
+          <div class="card__body">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; flex-wrap: wrap; gap: 10px;">
+             <div style="display: flex; align-items: center; gap: 12px;">
+               <h3 style="margin: 0;">Task Manager</h3>
+               <span class="status status--info" id="tm-active-phase-badge" style="font-size: 11px;">Phase ?</span>
+             </div>
+             
+             <div style="display: flex; align-items: center; gap: 8px; background: var(--color-bg-1); padding: 4px; border-radius: 8px;">
+               <button class="btn btn--sm btn--outline" onclick="changeTaskDate(-1)">◀</button>
+               <input type="date" id="tm-date-picker" class="form-control" style="width: 130px; height: 30px; font-size: 13px; padding: 4px;" onchange="changeTaskDate(0)">
+               <button class="btn btn--sm btn--outline" onclick="changeTaskDate(1)">▶</button>
+               <button class="btn btn--sm btn--secondary" onclick="jumpToTaskDate('today')">Today</button>
+               <button class="btn btn--sm btn--secondary" onclick="jumpToTaskDate('tomorrow')">Tom</button>
+             </div>
+           </div>
+
+           <div id="task-manager-list" style="min-height: 100px;">
+             </div>
+
+           <div style="margin-top: 16px; border-top: 1px solid var(--color-border); padding-top: 12px;">
+             <button class="btn btn--primary btn--full-width" onclick="addTaskToSelectedDate()">+ Add Task to Selected Date</button>
+           </div>
           </div>
         </div>
 

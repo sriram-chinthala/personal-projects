@@ -15,6 +15,7 @@ const defaultAppData = {
   interviewLog: [],
   projects: [],
   skills: [],
+  allTasks: [],
   studyLog: [],
   todayTasks: [],
   companies: [],
@@ -120,9 +121,9 @@ document.addEventListener('DOMContentLoaded', () => {
   // Initialize UI components and render data
   initNavigation();
   renderJourneyBanner();
-  renderPhaseRadioButtons();
   renderPhaseTimeline();
   renderTodayTasks();
+  renderTaskManager();
   renderSkillsTable();
   renderStudyLog();
   setTodayDate();
@@ -216,28 +217,6 @@ function changeStartDate() {
   renderJourneyBanner();
 }
 
-function renderPhaseRadioButtons() {
-  const el = document.getElementById('phase-radio-buttons');
-  if(!el) return;
-  const names = [
-    'Phase 0: Immediate Checklist (4 hours)',
-    'Phase 1: Foundation (Weeks 1-4)',
-    'Phase 2: Skill Consolidation (Weeks 5-12)',
-    'Phase 3: Portfolio & Branding (Weeks 4-12, Parallel)',
-    'Phase 4: Networking (Ongoing)',
-    'Phase 5: Applications (Ongoing)',
-    'Phase 6: Gap Correction (Continuous)',
-    'Phase 7: Final 60-Day Sprint'
-  ];
-  // Ensure the phaseTasks array matches the number of phases
-  if(appData.phaseTasks.length !== names.length) {
-    appData.phaseTasks = Array(names.length).fill(null).map(() => ({completed: [], tasks: []}));
-  }
-  
-  el.innerHTML = names.map((n, i) => `<label style='margin-bottom:6px;'><input type='radio' name='currentPhase' value='${i}' ${i===appData.currentPhase?'checked':''}/> ${n}</label>`).join('');
-  const phSel = document.getElementById('phase-selection');
-  if(phSel) phSel.style.display='block';
-}
 
 function updateCurrentPhase() {
   const radios = document.getElementsByName('currentPhase');
@@ -294,38 +273,118 @@ function renderPhaseBar(i) {
 }
 
 function expandPhaseDetail(i) {
-  const phaseData = [
-    {name:'Immediate Checklist', tasks:['Create 1-page resume','Audit GitHub','Create tracking spreadsheet','Build portfolio website']},
-    {name:'Foundation', tasks:['Skills assessment & gap analysis','GitHub audit & cleanup','Resume & LinkedIn optimization','Company research (50 companies)']},
-    {name:'Skill Consolidation', focus:['Weeks 5-6: SystemVerilog Basics','Weeks 7-8: Advanced RTL Patterns','Weeks 9-10: Testbench Writing','Weeks 11-12: Industry Projects']},
-    {name:'Portfolio & Branding', tasks:['GitHub hygiene','Portfolio website','Resume optimization','LinkedIn profile','Demo videos']},
-    {name:'Networking', tasks:['Build target list','Warm outreach','Cold outreach','Referral strategy']},
-    {name:'Applications', tasks:['3-5 apps/day','Customize resume','Follow-up cadence','Track systematically']},
-    {name:'Gap Correction', tasks:['Weekly feedback','Skill gap ID','Experience gap solutions','Visibility improvement']},
-    {name:'Final Sprint', tasks:['Polish resume','30 applications','Intensify interviews','Final push']}
-  ][i];
-  
-  if(!appData.phaseTasks[i].tasks.length && phaseData.tasks) {
-    appData.phaseTasks[i].tasks = phaseData.tasks;
-    saveAppData(appData);
-  }
-  
-  let html = `<div class='card' style='background:var(--color-bg-${(i%8)+1});'><div class='card__body'><b>${phaseData.name}</b><br>`;
-  const tasks = appData.phaseTasks[i].tasks;
-  if (tasks && tasks.length) {
-    html += `<div style='margin-top:8px;'><b>Tasks:</b><br>`;
-    tasks.forEach((t,idx) => {
-      const checked = appData.phaseTasks[i].completed.includes(idx);
-      html += `<label style='display:flex;align-items:center;gap:6px;margin:4px 0;'><input type='checkbox' ${checked?'checked':''} onchange='togglePhaseTask(${i},${idx})'/>${escapeHtml(t)}</label>`;
-    });
-    html += `</div>`;
-  }
-  if (phaseData.focus) {
-    html += `<div style='margin-top:8px;'><b>Focus Areas:</b><br><ul>${phaseData.focus.map(f=>`<li>${escapeHtml(f)}</li>`).join('')}</ul></div>`;
-  }
-  html += `<div style='margin-top:12px;'><button class='btn btn--primary btn--sm' onclick='showEditPhaseTasks(${i})'>Edit Tasks</button></div>`;
-  html += `</div></div>`;
-  document.getElementById('phase-details-expand').innerHTML = html;
+  // ENHANCED RTL DATA: Dynamic, goal-aligned tasks
+  const phaseData = [
+    {
+      name: 'Immediate Checklist (4 hours)', 
+      tasks: ['Create 1-page LaTeX resume', 'Clean up GitHub profile (Pin best repos)', 'Create "Job Search" Excel tracker', 'Setup EDA Tools (Vivado/Quartus)', 'Join 5 VLSI Groups on LinkedIn']
+    },
+    {
+      name: 'Phase 1: Foundation (Weeks 1-4)', 
+      tasks: ['Refresh Digital Logic (Morris Mano)', 'Complete 30 HDLBits problems', 'Master Verilog Blocking vs Non-Blocking', 'Design & Sim: 4-bit Counter', 'Design & Sim: Traffic Light Controller FSM', 'List top 50 target companies (Tier 1-3)']
+    },
+    {
+      name: 'Phase 2: Skill Consolidation (Weeks 5-12)', 
+      focus: ['SystemVerilog', 'Verification', 'Protocols'],
+      tasks: ['Study Cummings CDC Paper (Cliff Cummings)', 'Design Sync & Async FIFO', 'Write Self-Checking Testbench', 'Learn AXI-Lite Protocol basics', 'Understand Valid/Ready Handshake', 'Synthesize FIFO & Check Timing Reports']
+    },
+    {
+      name: 'Phase 3: Portfolio & Branding (Parallel)', 
+      tasks: ['Record 90s Loom video for FIFO Project', 'Write "STAR" format descriptions for projects', 'Create Block Diagrams (Draw.io) for READMEs', 'Host Portfolio on GitHub Pages', 'Get Resume reviewed by 3 seniors']
+    },
+    {
+      name: 'Phase 4: Networking (Ongoing)', 
+      tasks: ['Send 5 personalized connection requests/day', 'Comment on 3 "Verification" posts/week', 'Setup Coffee Chat with 1 Alumni', 'Ask for Referral (Tier-2 Companies)', 'Draft "Cold Email" template for HR']
+    },
+    {
+      name: 'Phase 5: Applications (Ongoing)', 
+      tasks: ['Apply to 3 Tier-3 companies (Safe bets)', 'Apply to 2 Tier-2 companies (Target)', 'Track Application Status weekly', 'Customize Resume Headline for each role', 'Follow up on applications > 2 weeks old']
+    },
+    {
+      name: 'Phase 6: Gap Correction (Continuous)', 
+      tasks: ['Analyze rejected interviews (Weak spots?)', 'Re-study Setup/Hold time violations', 'Improve Scripting (Tcl/Python) skills', 'Mock Interview with peer (weekly)']
+    },
+    {
+      name: 'Phase 7: Final 60-Day Sprint', 
+      tasks: ['Re-apply to Tier-1s (if skilled enough)', 'Daily Mock Interviews', 'Negotiation Strategy Prep', 'Accept Offer & Sign']
+    }
+  ][i];
+  
+  // Initialize tasks if empty (First run only)
+  if((!appData.phaseTasks[i].tasks || appData.phaseTasks[i].tasks.length === 0) && phaseData.tasks) {
+    appData.phaseTasks[i].tasks = phaseData.tasks;
+    saveAppData(appData);
+  }
+  
+  // RENDER UI
+  let html = `<div class='card' style='background:var(--color-bg-${(i%8)+1}); border-left: 5px solid var(--color-primary);'>
+    <div class='card__body'>
+      <div style="display:flex; justify-content:space-between; align-items:start;">
+        <h3 style="margin-top:0;">${phaseData.name}</h3>
+        ${appData.currentPhase === i 
+          ? '<span class="status status--success">✅ Active Phase</span>' 
+          : `<button class="btn btn--primary btn--sm" onclick="setPhaseAsCurrent(${i})">📍 Set as Current Phase</button>`
+        }
+      </div>`;
+
+  // Focus Areas (Visual Guide)
+  if (phaseData.focus) {
+    html += `<div style='margin-top:12px; background:rgba(255,255,255,0.5); padding:8px; border-radius:6px;'>
+      <b>🎯 Key Focus:</b> <span style="color:var(--color-text-secondary);">${phaseData.focus.join(' • ')}</span>
+    </div>`;
+  }
+
+  // Task List
+  const tasks = appData.phaseTasks[i].tasks;
+  if (tasks && tasks.length) {
+    html += `<div style='margin-top:16px;'>
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+        <b>Phase Tasks (${appData.phaseTasks[i].completed.length}/${tasks.length})</b>
+        <button class="btn btn--secondary btn--sm" style="padding:2px 8px; font-size:11px;" onclick="addPhaseTask(${i})">+ Add Task</button>
+      </div>`;
+      
+    tasks.forEach((t,idx) => {
+      const checked = appData.phaseTasks[i].completed.includes(idx);
+      html += `<label style='display:flex;align-items:flex-start;gap:10px;margin:8px 0; cursor:pointer; padding:4px; border-radius:4px; transition:background 0.2s;' onmouseover="this.style.background='rgba(0,0,0,0.03)'" onmouseout="this.style.background='transparent'">
+        <input type='checkbox' ${checked?'checked':''} onchange='togglePhaseTask(${i},${idx})' style="width:16px; height:16px; margin-top:2px;"/>
+        <span style="${checked?'text-decoration:line-through; opacity:0.6; color:var(--color-text-secondary)':''}">${escapeHtml(t)}</span>
+      </label>`;
+    });
+    html += `</div>`;
+  } else {
+     html += `<div style='margin-top:16px;'><button class="btn btn--secondary btn--sm" onclick="addPhaseTask(${i})">+ Add Your First Task</button></div>`;
+  }
+
+  // NEW SECTION: Dynamic Completed Log for this Phase
+  // Filters the main database for tasks linked to this phase
+  if (!appData.allTasks) appData.allTasks = [];
+  const phaseCompletedTasks = appData.allTasks.filter(t => t.phaseIdx === i && t.done);
+  
+  if (phaseCompletedTasks.length > 0) {
+    html += `<div style='margin-top:16px; background:var(--color-bg-3); padding:10px; border-radius:6px;'>
+      <b style="color:var(--color-success);">✅ Completed in Phase ${i}:</b>
+      <ul style="margin:8px 0 0 20px; font-size:13px;">
+        ${phaseCompletedTasks.map(t => `
+          <li>
+            ${escapeHtml(t.text)} 
+            <span style="color:var(--color-text-secondary); font-size:11px;">(${t.date})</span>
+          </li>
+        `).join('')}
+      </ul>
+    </div>`;
+  } else {
+    html += `<div style='margin-top:16px; font-size:12px; color:var(--color-text-secondary);'>
+      <i>No daily tasks completed for this phase yet. Use the Task Manager to add and complete tasks.</i>
+    </div>`;
+  }
+  
+  // Footer Actions
+  html += `<div style='margin-top:20px; border-top:1px solid rgba(0,0,0,0.1); padding-top:12px; display:flex; gap:8px;'>
+    <button class='btn btn--outline btn--sm' onclick='showEditPhaseTasks(${i})'>📝 Edit All Tasks</button>
+  </div>`;
+  
+  html += `</div></div>`;
+  document.getElementById('phase-details-expand').innerHTML = html;
 }
 
 function showEditPhaseTasks(i) {
@@ -369,13 +428,44 @@ function renderTodayTasks() {
 }
 
 function showAddTaskForm() {
-  const task = prompt('What task do you want to add for today?');
-  if (task && task.trim()) {
-    appData.todayTasks.push({ text: task, done: false });
-    saveAppData(appData);
-    renderTodayTasks();
-  }
+  const taskText = prompt('What task do you want to add for today?');
+  if (taskText && taskText.trim()) {
+    // 1. Add to Today's View
+    appData.todayTasks.push({ text: taskText, done: false });
+    
+    // 2. INTELLIGENT SYNC: Auto-add to Current Phase
+    const currentP = appData.currentPhase;
+    // Check if task already exists in phase to avoid duplicates
+    if (!appData.phaseTasks[currentP].tasks.includes(taskText)) {
+      appData.phaseTasks[currentP].tasks.push(taskText);
+      // Optional: Mark it as NOT done in the phase list yet
+      // (User checks it off in phase list when they want to track long-term completion)
+    }
+
+    saveAppData(appData);
+    renderTodayTasks();
+    // Re-render timeline if it's open to show the new task immediately
+    renderPhaseTimeline(); 
+    const expandedDiv = document.getElementById('phase-details-expand');
+    if(expandedDiv && expandedDiv.innerHTML !== "") {
+        expandPhaseDetail(currentP);
+    }
+  }
 }
+
+// NEW FUNCTION: Add a task directly to a specific phase
+function addPhaseTask(phaseIdx) {
+  const taskText = prompt(`Add new task to Phase ${phaseIdx}:`);
+  if (taskText && taskText.trim()) {
+    appData.phaseTasks[phaseIdx].tasks.push(taskText);
+    saveAppData(appData);
+    // Refresh the view
+    expandPhaseDetail(phaseIdx);
+    renderPhaseTimeline();
+  }
+}
+// Expose to window
+window.addPhaseTask = addPhaseTask;
 
 function editTask(i) {
   const t = appData.todayTasks[i];
@@ -402,43 +492,91 @@ function toggleTask(i) {
 }
 
 function renderSkillsTable() {
-  const tbody = document.getElementById('skills-table');
-  if(!tbody) return;
-  
-  // Render the 16-Week Learning Plan (preserved from original logic)
-  const learningWeeksContainer = document.getElementById('learning-weeks');
-  if (learningWeeksContainer) {
-    const learningWeeks = [
-      { week: '1-4', title: 'Verilog Fundamentals', topics: ['Blocking vs non-blocking', 'Combinational logic', 'Sequential logic', 'FSM basics'], checkpoint: 'Can write synthesizable RTL without latches', time: '3.5-4 hrs/day' },
-      { week: '5-8', title: 'SystemVerilog & Testbenches', topics: ['SV interfaces', 'Typedefs and enums', 'Basic testbench', 'Self-checking benches'], checkpoint: 'Can write complete testbench with assertions', time: '3.5-4 hrs/day' },
-      { week: '9-12', title: 'Synthesis & Advanced RTL', topics: ['Constraints (SDC)', 'Timing basics', 'CDC patterns', 'Pipelining'], checkpoint: 'Can synthesize and meet timing', time: '3.5-4 hrs/day' },
-      { week: '13-16', title: 'Industry Projects', topics: ['SoC block design', 'Documentation', 'CI integration', 'Professional delivery'], checkpoint: 'Can deliver production-quality work', time: '4-5 hrs/day' }
-    ];
-    learningWeeksContainer.innerHTML = learningWeeks.map((week, idx) => `
-        <div class="card" style="margin-bottom: var(--space-16); background: var(--color-bg-${(idx % 4) + 1});">
-            <div class="card__body">
-                <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: var(--space-12);">
-                    <div>
-                        <h4>Weeks ${week.week}: ${week.title}</h4>
-                        <p style="color: var(--color-text-secondary); font-size: var(--font-size-sm); margin-top: var(--space-4);">${week.time}</p>
-                    </div>
-                    <button class="btn btn--secondary btn--sm" onclick="markWeekComplete(${idx})">Mark Complete</button>
-                </div>
-                <div style="margin-bottom: var(--space-12);">
-                    <strong style="font-size: var(--font-size-sm);">Topics:</strong>
-                    <ul style="margin-left: var(--space-20); color: var(--color-text-secondary); font-size: var(--font-size-sm); margin-top: var(--space-4);">
-                        ${week.topics.map(t => `<li>${t}</li>`).join('')}
-                    </ul>
-                </div>
-                <div style="padding: var(--space-12); background: var(--color-surface); border-radius: var(--radius-sm); border-left: 3px solid var(--color-primary);">
-                    <strong style="font-size: var(--font-size-sm);">Checkpoint:</strong> ${week.checkpoint}
-                </div>
-            </div>
-        </div>
-    `).join('');
-  }
-  
-  if(appData.skills.length === 0) {
+  const tbody = document.getElementById('skills-table');
+  const learningWeeksContainer = document.getElementById('learning-weeks');
+  
+  if (learningWeeksContainer) {
+    // UPDATED DATA: Derived from your Resume Analysis HTML
+    // Focus: Closing the Verification (15%) and STA Gap
+    const learningModules = [
+      { 
+        title: 'Month 1: Verification Deep Dive', 
+        subtitle: 'Close the 15% Skill Gap',
+        color: 'var(--color-bg-4)', // Red tint (Critical)
+        icon: '✅',
+        topics: ['SystemVerilog Classes', 'Self-Checking Testbenches', 'SVA (Assertions)', 'Randomization'], 
+        insight: '<b>🚫 Stop Manually Checking Waveforms.</b> Write logic that prints "TEST PASSED" automatically. Recruiters hate manual verification.' 
+      },
+      { 
+        title: 'Month 2: Timing & Constraints', 
+        subtitle: 'From Student to Engineer',
+        color: 'var(--color-bg-5)', // Purple tint
+        icon: '⏱️',
+        topics: ['.xdc Constraints', 'Setup/Hold Analysis', 'Fixing WNS (Slack)', 'Clock Domain Crossing'], 
+        insight: '<b>⚡ Break Your Timing.</b> Set clock to 500MHz. Watch it fail. Fix logic levels. This is real engineering.' 
+      },
+      { 
+        title: 'Month 3: Automation & Deploy', 
+        subtitle: 'Professional Workflow',
+        color: 'var(--color-bg-3)', // Green tint
+        icon: '🖱️',
+        topics: ['Tcl Scripting', 'Makefiles', 'Linux Environment', 'Git Workflow'], 
+        insight: '<b>🚫 Stop GUI Clicking.</b> Amateurs click buttons. Pros write Tcl scripts to run implementation. Put scripts on GitHub.' 
+      }
+    ];
+
+    // UPDATED UI: Compact Grid Layout (3 Columns)
+    learningWeeksContainer.innerHTML = `
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px;">
+        ${learningModules.map(mod => `
+          <div class="card" style="background: white; border: 1px solid var(--color-border); height: 100%; display: flex; flex-direction: column;">
+            
+            <div style="padding: 12px 16px; background: ${mod.color}; border-bottom: 1px solid rgba(0,0,0,0.05); display: flex; justify-content: space-between; align-items: center;">
+              <div>
+                <h4 style="margin:0; font-size: 15px;">${mod.title}</h4>
+                <div style="font-size: 11px; opacity: 0.8;">${mod.subtitle}</div>
+              </div>
+              <div style="font-size: 20px;">${mod.icon}</div>
+            </div>
+
+            <div class="card__body" style="padding: 12px 16px; flex: 1;">
+              <ul style="margin: 0 0 12px 20px; font-size: 13px; color: var(--color-text); line-height: 1.6;">
+                ${mod.topics.map(t => `<li>${t}</li>`).join('')}
+              </ul>
+              
+              <div style="background: var(--color-bg-1); padding: 8px 12px; border-radius: 6px; border-left: 3px solid var(--color-secondary);">
+                <p style="font-size: 11px; margin: 0; color: var(--color-text-secondary); line-height: 1.4;">
+                  ${mod.insight}
+                </p>
+              </div>
+            </div>
+
+          </div>
+        `).join('')}
+      </div>
+      
+      <div style="margin-top: 16px; padding: 12px; background: var(--color-bg-2); border-radius: 8px; display: flex; align-items: center; justify-content: space-around; flex-wrap: wrap; gap: 12px;">
+         <div style="text-align: center;">
+           <div style="font-size: 11px; color: var(--color-text-secondary);">DESIGN SKILL</div>
+           <div style="font-size: 18px; font-weight: bold; color: var(--color-success);">80%</div>
+         </div>
+         <div style="height: 30px; width: 1px; background: var(--color-border);"></div>
+         <div style="text-align: center;">
+           <div style="font-size: 11px; color: var(--color-text-secondary);">VERIFICATION GAP</div>
+           <div style="font-size: 18px; font-weight: bold; color: var(--color-error);">15%</div>
+         </div>
+         <div style="height: 30px; width: 1px; background: var(--color-border);"></div>
+         <div style="text-align: center;">
+           <div style="font-size: 11px; color: var(--color-text-secondary);">STATUS</div>
+           <div style="font-size: 12px; font-weight: bold; background: var(--color-error); color: white; padding: 2px 8px; border-radius: 10px;">ACTION REQUIRED</div>
+         </div>
+      </div>
+    `;
+  }
+
+  // ... (Keep the rest of the existing skills table logic below) ...
+  if(!tbody) return;
+  if(appData.skills.length === 0) {
     tbody.innerHTML = '<tr><td colspan="7" style="text-align: center; color: var(--color-text-secondary);">No skills added yet. Click "Add Skill" or "Import Standard Skills" to begin.</td></tr>';
     return;
   }
@@ -562,78 +700,78 @@ function deleteStudyLog(i) {
 }
 
 function renderProjectListGrouped() {
-    const el = document.getElementById('project-list-grouped');
-    if (!el) return;
+    const el = document.getElementById('project-list-grouped');
+    if (!el) return;
 
-    const stages = [
-        { name: '4. Published (Ready for Interviews)', status: 4, color: 'var(--color-success)' },
-        { name: '3. Documenting (Needs Polish)', status: 3, color: 'var(--color-warning)' }, 
-        { name: '2. Testing (Verification Required)', status: 2, color: 'var(--color-orange-400)' },
-        { name: '1. In Progress (Active Coding)', status: 1, color: 'var(--color-primary)' }, 
-        { name: '0. Backlog (Planned)', status: 0, color: 'var(--color-text-secondary)' }
-    ].reverse();
+    // FIX: Changed 'color' to use SOLID colors instead of transparent background variables
+    const stages = [
+        { name: '4. Published', status: 4, color: 'var(--color-success)' },       // Solid Green/Teal
+        { name: '3. Documenting', status: 3, color: 'var(--color-text)' },        // Solid Black/White (High Contrast)
+        { name: '2. Testing', status: 2, color: 'var(--color-warning)' },         // Solid Orange
+        { name: '1. In Progress', status: 1, color: 'var(--color-primary)' },     // Solid Teal/Blue
+        { name: '0. Backlog', status: 0, color: 'var(--color-text-secondary)' }   // Solid Gray
+    ].reverse();
 
-    let html = '';
-    stages.forEach((stage) => {
-        const projectsInStage = appData.projects.filter(p => p.status === stage.status);
-        
-        const total = projectsInStage.length;
-        
-        if (total === 0) return;
+    let html = '';
+    stages.forEach((stage) => {
+        const projectsInStage = appData.projects.filter(p => p.status === stage.status);
+        const total = projectsInStage.length;
 
-        html += `
-            <div class="card" style="margin-bottom: 16px; border-left: 5px solid ${stage.color};">
-                <div class="card__body" onclick="toggleProjectsList(${stage.status})" style="cursor: pointer;">
-                    <div style="display: flex; justify-content: space-between; align-items: center;">
-                        <h4 style="color: ${stage.color}; margin-bottom: 0;">${stage.name} (${total} Projects)</h4>
-                        <span id="arrow-${stage.status}" style="font-size: var(--font-size-lg); color: var(--color-text);">▶</span>
-                    </div>
-                </div>
-                
-                <div id="projects-list-${stage.status}" style="display: none; padding: 0 16px 16px 16px;">
-                    <div class="table-container">
-                        <table class="data-table" style="width: 100%;">
-                            <thead>
-                                <tr>
-                                    <th style="color: var(--color-text);">Project Name</th>
-                                    <th style="color: var(--color-text);">Difficulty</th>
-                                    <th style="color: var(--color-text);">Progress</th>
-                                    <th style="color: var(--color-text);">Testbench</th>
-                                    <th style="color: var(--color-text);">Docs</th>
-                                    <th style="color: var(--color-text);">Move</th>
-                                    <th style="color: var(--color-text);">Actions</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                            ${projectsInStage.map((p) => {
-                                const globalIndex = appData.projects.findIndex(item => item.name === p.name && item.status === p.status);
-                                return `
-                                    <tr style="background: var(--color-surface);">
-                                        <td><b style="color: var(--color-text); font-weight: 700; font-size: 15px;">${escapeHtml(p.name)}</b></td>
-                                        <td style="color: var(--color-text); font-size: 14px;">${p.difficulty || 'Medium'}</td>
-                                        <td style="color: var(--color-text); font-size: 14px;">${p.progress || 0}%</td>
-                                        <td style="font-size: 18px;">${p.hasTestbench ? '✅' : '❌'}</td>
-                                        <td style="font-size: 18px;">${p.hasDocumentation ? '✅' : '❌'}</td>
-                                        <td>
-                                            <button class="btn btn--secondary btn--sm" onclick="moveProjectStage(${globalIndex}, ${p.status + 1})">▶ Move</button>
-                                        </td>
-                                        <td>
-                                            <button class="btn btn--outline btn--sm" onclick="showEditProjectForm(${globalIndex})">Edit</button>
-                                            <button class="btn btn--secondary btn--sm" onclick="deleteProject(${globalIndex})">Delete</button>
-                                        </td>
-                                    </tr>
-                                `;
-                            }).join('')}
-                            </tbody>
-                        </table>
-                    </div>
-                </div>
-            </div>
-        `;
-    });
-    el.innerHTML = html;
+        if (total === 0 && stage.status !== 0) return;
+
+        html += `
+            <div class="card" style="margin-bottom: 12px; border-left: 4px solid ${stage.color}; border-radius: 6px;">
+                <div class="card__body" onclick="toggleProjectsList(${stage.status})" style="cursor: pointer; padding: 8px 12px; display: flex; justify-content: space-between; align-items: center; background: rgba(0,0,0,0.02);">
+                    <h4 style="color: ${stage.color}; margin: 0; font-size: 14px; font-weight: 600;">
+                        ${stage.name} <span style="color:var(--color-text-secondary); font-weight:normal; font-size: 13px;">(${total})</span>
+                    </h4>
+                    <span id="arrow-${stage.status}" style="font-size: 12px; color: var(--color-text-secondary);">▼</span>
+                </div>
+                
+                <div id="projects-list-${stage.status}" style="display: block;">
+                    <table style="width: 100%; border-collapse: collapse; font-size: 13px;">
+                        <tbody>
+                        ${projectsInStage.map((p) => {
+                            const globalIndex = appData.projects.findIndex(item => item.name === p.name && item.status === p.status);
+                            return `
+                                <tr style="border-top: 1px solid var(--color-border);">
+                                    <td style="padding: 6px 12px; font-weight: 500;">
+                                        ${escapeHtml(p.name)}
+                                    </td>
+                                    
+                                    <td style="padding: 6px 12px; width: 100px;">
+                                        <span style="font-size: 11px; background: var(--color-bg-2); padding: 2px 6px; border-radius: 4px; color: var(--color-text);">
+                                            ${p.difficulty || 'Med'}
+                                        </span>
+                                    </td>
+                                    
+                                    <td style="padding: 6px 12px; width: 120px;">
+                                        <div style="display:flex; align-items:center; gap:8px;">
+                                            <div style="background:var(--color-border); width:60px; height:4px; border-radius:2px; overflow:hidden;">
+                                                <div style="background:${stage.color}; width:${p.progress}%; height:100%;"></div>
+                                            </div>
+                                            <span style="font-size:11px; color:var(--color-text-secondary);">${p.progress}%</span>
+                                        </div>
+                                    </td>
+                                    
+                                    <td style="padding: 6px 12px; text-align: right; width: 140px;">
+                                        <button class="btn btn--outline btn--sm" style="padding: 2px 8px; font-size: 11px; height: 24px; line-height: 1;" onclick="showEditProjectForm(${globalIndex})">Edit</button>
+                                        <button class="btn btn--outline btn--sm" style="padding: 2px 8px; font-size: 11px; height: 24px; line-height: 1; margin-left: 4px; color: var(--color-error); border-color: rgba(var(--color-error-rgb), 0.3);" onclick="deleteProject(${globalIndex})">Del</button>
+                                        <button class="btn btn--secondary btn--sm" style="padding: 2px 8px; font-size: 11px; height: 24px; line-height: 1; margin-left: 4px;" onclick="moveProjectStage(${globalIndex}, ${p.status + 1})">Move ▶</button>
+                                    </td>
+                                </tr>
+                            `;
+                        }).join('')}
+                        ${total === 0 ? '<tr><td colspan="4" style="padding: 8px 12px; font-style: italic; color: var(--color-text-secondary); font-size: 12px;">No projects in this stage.</td></tr>' : ''}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        `;
+    });
+
+    el.innerHTML = html;
 }
-
 
 // Helper function to toggle visibility of a stage list
 function toggleProjectsList(status) {
@@ -1225,3 +1363,138 @@ window.markWeekComplete = (idx) => alert(`Week ${idx + 1} completion logic would
 
 window.addApplication = showAddApplicationForm;
 window.addContact = showAddContactForm;
+// GLOBAL STATE for Task Manager
+window.currentViewDate = new Date().toISOString().split('T')[0];
+
+// NEW FUNCTION: Set phase directly from the timeline card
+function setPhaseAsCurrent(index) {
+  if(confirm('Set Phase ' + index + ' as your current active phase?')) {
+    appData.currentPhase = index;
+    saveAppData(appData);
+    renderPhaseTimeline();
+    updateDashboard();
+    // Re-expand the view so the user sees the update
+    setTimeout(() => expandPhaseDetail(index), 50); 
+  }
+}
+// Expose it to window
+window.setPhaseAsCurrent = setPhaseAsCurrent;
+
+// ==========================================
+// TASK MANAGER LOGIC (New Implementation)
+// ==========================================
+
+function renderTaskManager() {
+  const container = document.getElementById('task-manager-list');
+  const datePicker = document.getElementById('tm-date-picker');
+  const badge = document.getElementById('tm-active-phase-badge');
+  
+  if (!container) return;
+
+  // 1. Update Controls
+  datePicker.value = window.currentViewDate;
+  
+  // 2. Filter tasks for selected date
+  // Ensure appData.allTasks exists (migration safety)
+  if (!appData.allTasks) appData.allTasks = [];
+  
+  const daysTasks = appData.allTasks.filter(t => t.date === window.currentViewDate);
+  
+  // 3. Update Phase Badge (Shows which phase these tasks will be linked to)
+  // We use the current active phase for new tasks, or the saved phase for historical ones?
+  // Strategy: Always show Current Active Phase as the "context" for new work.
+  badge.textContent = `Linking to Phase ${appData.currentPhase}`;
+
+  // 4. Render List
+  if (daysTasks.length === 0) {
+    container.innerHTML = `<div style="text-align:center; padding: 20px; color: var(--color-text-secondary); font-style: italic;">
+      No tasks for ${window.currentViewDate === new Date().toISOString().split('T')[0] ? 'Today' : window.currentViewDate}.<br>Plan your success!
+    </div>`;
+    return;
+  }
+
+  container.innerHTML = daysTasks.map((t) => {
+    // Find index in main array to allow toggling
+    const realIndex = appData.allTasks.indexOf(t);
+    return `
+      <div style='display:flex; align-items:center; gap:10px; margin-bottom:8px; padding:8px; background:var(--color-bg-1); border-radius:6px;'>
+        <input type="checkbox" ${t.done ? 'checked' : ''} onchange="toggleTaskManagerTask(${realIndex})" style="width:18px; height:18px; cursor:pointer;"/>
+        
+        <div style="flex:1;">
+          <div style="${t.done?'text-decoration:line-through; color:var(--color-text-secondary)':''}; font-weight:500;">
+            ${escapeHtml(t.text)}
+          </div>
+          <div style="font-size:10px; color:var(--color-text-secondary); margin-top:2px;">
+            Phase ${t.phaseIdx} • ${t.done ? 'Completed' : 'Pending'}
+          </div>
+        </div>
+        
+        <button class='btn btn--secondary btn--sm' onclick='deleteTaskManagerTask(${realIndex})' style="padding:4px 8px; font-size:10px;">✕</button>
+      </div>
+    `;
+  }).join('');
+}
+
+function changeTaskDate(offset) {
+  const d = new Date(window.currentViewDate);
+  if (offset === 0) {
+    // Date picker change
+    const picker = document.getElementById('tm-date-picker');
+    if (picker.value) window.currentViewDate = picker.value;
+  } else {
+    // Arrow nav
+    d.setDate(d.getDate() + offset);
+    window.currentViewDate = d.toISOString().split('T')[0];
+  }
+  renderTaskManager();
+}
+
+function jumpToTaskDate(target) {
+  const d = new Date();
+  if (target === 'tomorrow') d.setDate(d.getDate() + 1);
+  window.currentViewDate = d.toISOString().split('T')[0];
+  renderTaskManager();
+}
+
+function addTaskToSelectedDate() {
+  const text = prompt(`Add task for ${window.currentViewDate}:`);
+  if (!text) return;
+
+  // 1. Create the task object in the Daily Database
+  const newTask = {
+    text: text,
+    date: window.currentViewDate,
+    done: false,
+    phaseIdx: appData.currentPhase, // Keeps the link for the "Completed" log
+    createdAt: new Date().toISOString()
+  };
+
+  appData.allTasks.push(newTask);
+
+  saveAppData(appData);
+  renderTaskManager();
+  
+  // We still refresh the timeline in case you are looking at the "Completed" box
+  const expandedDiv = document.getElementById('phase-details-expand');
+  if(expandedDiv && expandedDiv.innerHTML !== "") {
+      expandPhaseDetail(appData.currentPhase);
+  }
+}
+
+function toggleTaskManagerTask(realIndex) {
+  const t = appData.allTasks[realIndex];
+  t.done = !t.done;
+  saveAppData(appData);
+  renderTaskManager();
+}
+
+function deleteTaskManagerTask(realIndex) {
+  if(confirm('Delete this task?')) {
+    appData.allTasks.splice(realIndex, 1);
+    saveAppData(appData);
+    renderTaskManager();
+  }
+}
+
+// Hook into initialization
+// Find document.addEventListener('DOMContentLoaded', ...) and add renderTaskManager();
